@@ -1,0 +1,9 @@
+[project]
+name = "clean-gnip"
+version = "0.1.0"
+description = "Consolidate IAEA/WMO GNIP monthly station data and grid it monthly, writing CSV outputs"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "polars>=2.0.0",
+]
