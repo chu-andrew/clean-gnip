@@ -1,8 +1,9 @@
-"""Run the pipeline: raw GNIP station CSVs in, CSVs out.
+"""Run the pipeline: raw GNIP station CSVs in, CSV and NetCDF out.
 
 Writes to --output-dir:
   gnip_all_stations.csv              all records, cleaned
   gnip_gridded_monthly_<res>deg.csv  one row per cell-month with data
+  gnip_gridded_monthly_<res>deg.nc   same data on a (time, latitude, longitude) grid
   gnip_summary_stats.csv             one row per resolution
 """
 
@@ -14,6 +15,7 @@ import polars as pl
 from gnip.clean import clean
 from gnip.grid import grid_summary_stats, gridded_table
 from gnip.load import load_and_concatenate
+from gnip.netcdf import write_gridded_nc
 
 
 def main() -> None:
@@ -32,7 +34,9 @@ def main() -> None:
 
     stats = []
     for res in args.resolution:
-        gridded_table(df, res).write_csv(out / f"gnip_gridded_monthly_{res:g}deg.csv")
+        grid = gridded_table(df, res)
+        grid.write_csv(out / f"gnip_gridded_monthly_{res:g}deg.csv")
+        write_gridded_nc(grid, res, out / f"gnip_gridded_monthly_{res:g}deg.nc")
         stats.append(grid_summary_stats(df, res))
     pl.DataFrame(stats).write_csv(out / "gnip_summary_stats.csv")
 
